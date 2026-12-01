@@ -1,5 +1,5 @@
 {
-  "summary": "karan fixed the vinowhisper sessions controls so they stay inside the viewport at 3x text scale, moved vinopilot from the header popup into the apps grid, and trimmed prose and humanized ui copy across vinosearch and vinospeak.",
-  "generatedAt": "2026-11-28T05:22:48.000Z",
-  "commitCount": 20
+  "summary": "karan fixed speaker labels on split paragraphs in vinowhisper's summaries, hid pending words in the tray captions while translating, and fixed header bar overlap in vinopilot's gui and vinowhisper's sessions viewer.",
+  "generatedAt": "2026-12-01T12:50:03.000Z",
+  "commitCount": 13
 }
