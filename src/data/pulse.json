@@ -1,5 +1,5 @@
 {
-  "summary": "karan defaulted the admin new booking date to the timetable day and added a timetable date picker, respected the selected location in the admin new booking modal, and added a dark backdrop scrim with subtle blur behind sheets and modals. karan also added upward shadows and crisp edge borders to mobile sheets.",
-  "generatedAt": "2026-12-04T11:56:10.000Z",
-  "commitCount": 18
+  "summary": "karan added optional stem separation and transcription to vinospeak, pinned its music models, and changed the default pitch range to start at e1. karan also changed vinowhisper's transient notices to floating m3 toasts.",
+  "generatedAt": "2026-12-07T05:00:20.000Z",
+  "commitCount": 22
 }
