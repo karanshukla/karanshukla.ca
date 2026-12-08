@@ -1,5 +1,5 @@
 import React from 'react';
-import Chip from '@mui/material/Chip';
+import { Badge } from '@bruceblay/materia-ui';
 import { useLocation } from 'react-router';
 
 const routeLabels: Record<string, string> = {
@@ -13,7 +13,7 @@ const DynamicChip: React.FC = () => {
   const { pathname } = useLocation();
   const label = routeLabels[pathname] ?? pathname.split('/')[1];
 
-  return <Chip label={label} variant="outlined" size="small" sx={{ mx: 1 }} />;
+  return <Badge variant="cyan">{label}</Badge>;
 };
 
 export default DynamicChip;

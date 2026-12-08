@@ -1,28 +1,24 @@
 import * as React from 'react';
 import { Outlet, useLocation } from 'react-router';
-import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
-import CssBaseline from '@mui/material/CssBaseline';
-import Divider from '@mui/material/Divider';
-import Fab from '@mui/material/Fab';
-import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { ThemeProvider } from '@mui/material/styles';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import DarkModeIcon from '@mui/icons-material/DarkMode';
-import LightModeIcon from '@mui/icons-material/LightMode';
-import MenuIcon from '@mui/icons-material/Menu';
-import { StyledAppBar } from './StyledAppBar.tsx';
-import { StyledDrawer } from './StyledDrawer.tsx';
+import { useHaptic } from 'use-haptic';
+import {
+  Button,
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  Separator,
+  SoundProvider,
+} from '@bruceblay/materia-ui';
 import DynamicChip from './DynamicChip.tsx';
 import { MainListItems, SecondaryListItems } from './ListItems.tsx';
 import SiteStatsWidget from './SiteStatsWidget.tsx';
 import { isLandscape } from '../helpers/CommonHelpers.ts';
-import { useAppTheme, useKeyboardShortcuts } from '../hooks/CommonHooks.tsx';
-import { useHaptic } from 'use-haptic';
+import {
+  useKeyboardShortcuts,
+  useMediaQuery,
+  useSoundPreference,
+  useWindowTheme,
+} from '../hooks/CommonHooks.tsx';
 
 function SkipLink() {
   const handleClick = () => {
@@ -34,41 +30,32 @@ function SkipLink() {
   };
 
   return (
-    <Box
-      component="button"
-      onClick={handleClick}
-      sx={{
-        position: 'fixed',
-        top: -64,
-        left: 16,
-        zIndex: 10000,
-        px: 2,
-        py: 1,
-        bgcolor: 'background.paper',
-        color: 'text.primary',
-        border: '2px solid',
-        borderColor: 'primary.main',
-        borderRadius: 1,
-        fontFamily: 'inherit',
-        fontSize: '0.875rem',
-        fontWeight: 600,
-        cursor: 'pointer',
-        transition: 'top 0.15s ease',
-        '&:focus': {
-          top: 16,
-          outline: '3px solid',
-          outlineColor: 'primary.main',
-          outlineOffset: 2,
-        },
-      }}
-    >
+    <Button className="skip-link" size="sm" onClick={handleClick}>
       Skip to main content
-    </Box>
+    </Button>
+  );
+}
+
+function NavContents({ open }: { open: boolean }) {
+  return (
+    <>
+      <nav aria-label="main navigation">
+        <ul className="nav-list">
+          <MainListItems />
+        </ul>
+        <Separator className="nav-separator" />
+        <ul className="nav-list">
+          <SecondaryListItems />
+        </ul>
+      </nav>
+      <Separator className="nav-separator" />
+      <SiteStatsWidget open={open} />
+    </>
   );
 }
 
 export default function Home() {
-  const isMobile = useMediaQuery('(max-width:599px)', { noSsr: true });
+  const isMobile = useMediaQuery('(max-width:599px)');
   const [drawerOpen, setDrawerOpen] = React.useState(!isMobile && isLandscape());
   const location = useLocation();
 
@@ -77,25 +64,23 @@ export default function Home() {
   const [prevPathname, setPrevPathname] = React.useState(location.pathname);
   const [prevIsMobile, setPrevIsMobile] = React.useState(isMobile);
 
-  // On mobile, close drawer when the route changes (nav tap)
   if (location.pathname !== prevPathname) {
     setPrevPathname(location.pathname);
     if (isMobile) setDrawerOpen(false);
   }
 
-  // Re-sync when breakpoint flips (e.g. device rotation)
   if (isMobile !== prevIsMobile) {
     setPrevIsMobile(isMobile);
     setDrawerOpen(!isMobile && isLandscape());
   }
 
-  // Scroll to top on route change
   React.useEffect(() => {
     const el = document.getElementById('main-content');
     if (el?.scrollTo) el.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  const { theme, toggleTheme, isDark } = useAppTheme();
+  const { windowTheme, nextWindowTheme, cycleWindowTheme } = useWindowTheme();
+  const { soundOn, toggleSound } = useSoundPreference();
   useKeyboardShortcuts();
   const { triggerHaptic } = useHaptic(1);
 
@@ -108,113 +93,111 @@ export default function Home() {
     setDrawerOpen(false);
   };
 
+  const drawerToggleLabel = drawerOpen ? 'close navigation drawer' : 'open navigation drawer';
+
   return (
-    <ThemeProvider theme={theme}>
-      <Box sx={{ display: 'flex' }}>
-        <CssBaseline />
+    <SoundProvider enabled={soundOn} autoCursorSound={soundOn}>
+      <div className="mako-root app-shell">
         <SkipLink />
 
-        <StyledAppBar position="fixed" open={drawerOpen}>
-          <Toolbar disableGutters sx={{ pr: 1, ...(!isMobile && drawerOpen && { pl: 2 }) }}>
-            <IconButton
-              color="inherit"
-              aria-label={drawerOpen ? 'close navigation drawer' : 'open navigation drawer'}
+        <header className="mako-window mako-window--compact app-bar">
+          {!(drawerOpen && !isMobile) && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={drawerToggleLabel}
               aria-expanded={drawerOpen}
               aria-controls="nav-drawer"
               onClick={toggleDrawer}
-              sx={{
-                width: 64,
-                flexShrink: 0,
-                borderRadius: 0,
-                ...(!isMobile && drawerOpen && { display: 'none' }),
-              }}
             >
-              <MenuIcon />
-            </IconButton>
+              <span className="mako-materia-orb mako-materia-orb--magic" aria-hidden="true" />
+              <span className="icon-button-text">menu</span>
+            </button>
+          )}
 
-            <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1 }}>
-              karan shukla
-            </Typography>
+          <h1 className="app-bar-title">karan shukla</h1>
 
-            {/* Show the current section chip only on mobile when drawer is collapsed */}
-            {isMobile && !drawerOpen && <DynamicChip />}
+          {isMobile && !drawerOpen && <DynamicChip />}
 
-            <IconButton
-              color="inherit"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'switch to light mode' : 'switch to dark mode'}
+          <div className="app-bar-actions">
+            <button
+              type="button"
+              className="icon-button"
+              aria-pressed={soundOn}
+              aria-label="menu sound effects"
+              onClick={toggleSound}
             >
-              {isDark ? <LightModeIcon /> : <DarkModeIcon />}
-            </IconButton>
-          </Toolbar>
-        </StyledAppBar>
-
-        {/* Modal drawer on phones, collapsible rail from sm up */}
-        <StyledDrawer
-          id="nav-drawer"
-          variant={isMobile ? 'temporary' : 'permanent'}
-          open={drawerOpen}
-          onClose={closeDrawer}
-          aria-label="site navigation"
-        >
-          <Toolbar
-            disableGutters
-            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', pl: 1, pr: 1 }}
-          >
-            <IconButton
-              onClick={closeDrawer}
-              aria-label="close navigation drawer"
-              aria-controls="nav-drawer"
-              tabIndex={drawerOpen ? 0 : -1}
-              aria-hidden={!drawerOpen}
-              sx={{ visibility: drawerOpen ? 'visible' : 'hidden' }}
+              <span className="mako-label">SFX</span>
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`window colour: ${windowTheme.label}. switch to ${nextWindowTheme.label}`}
+              onClick={cycleWindowTheme}
             >
-              <ChevronLeftIcon />
-            </IconButton>
-          </Toolbar>
-          <Divider />
-          <List component="nav" aria-label="main navigation">
-            <MainListItems />
-            <Divider sx={{ my: 1 }} />
-            <SecondaryListItems />
-          </List>
-          <Divider />
-          <SiteStatsWidget open={drawerOpen} />
-        </StyledDrawer>
+              <span className="mako-materia-orb mako-materia-orb--summon" aria-hidden="true" />
+              <span className="mako-label icon-button-text">COLOR</span>
+            </button>
+          </div>
+        </header>
 
-        <Box
-          id="main-content"
-          component="main"
-          tabIndex={-1}
-          aria-label="main content"
-          sx={{
-            backgroundColor: 'background.default',
-            flexGrow: 1,
-            height: '100vh',
-            overflow: 'auto',
-            outline: 'none',
-          }}
-        >
-          <Toolbar />
-          <Container maxWidth="lg" sx={{ mt: 4, mb: 12 }}>
-            <Outlet />
-          </Container>
-        </Box>
+        <div className="app-body">
+          {isMobile ? (
+            <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} side="left">
+              <DrawerContent className="nav-drawer">
+                <div id="nav-drawer" aria-label="site navigation">
+                  <div className="side-nav-header">
+                    <DrawerTitle className="visually-hidden">site navigation</DrawerTitle>
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label="close navigation drawer"
+                      aria-controls="nav-drawer"
+                      onClick={closeDrawer}
+                    >
+                      close
+                    </button>
+                  </div>
+                  <NavContents open />
+                </div>
+              </DrawerContent>
+            </Drawer>
+          ) : (
+            <aside
+              id="nav-drawer"
+              className="mako-window side-nav mako-scroll"
+              aria-label="site navigation"
+              data-open={drawerOpen || undefined}
+            >
+              <div className="side-nav-header">
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={closeDrawer}
+                  aria-label="close navigation drawer"
+                  aria-controls="nav-drawer"
+                  tabIndex={drawerOpen ? 0 : -1}
+                  aria-hidden={!drawerOpen}
+                  style={{ visibility: drawerOpen ? 'visible' : 'hidden' }}
+                >
+                  &lt;
+                </button>
+              </div>
+              <NavContents open={drawerOpen} />
+            </aside>
+          )}
 
-        <Fab
-          color="primary"
-          aria-label={drawerOpen ? 'close navigation drawer' : 'open navigation drawer'}
-          onClick={toggleDrawer}
-          sx={{
-            position: 'fixed',
-            bottom: 24,
-            right: 24,
-            zIndex: (theme) => theme.zIndex.drawer + 2,
-          }}
-        >
-          {drawerOpen ? <ChevronLeftIcon /> : <MenuIcon />}
-        </Fab>
-      </Box>
-    </ThemeProvider>
+          <main id="main-content" className="app-main" tabIndex={-1} aria-label="main content">
+            <div className="app-container">
+              <Outlet />
+            </div>
+          </main>
+        </div>
+
+        <Button className="fab" aria-label={drawerToggleLabel} onClick={toggleDrawer}>
+          {drawerOpen ? 'close' : 'menu'}
+        </Button>
+      </div>
+    </SoundProvider>
   );
 }

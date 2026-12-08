@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import Home from '../components/Home';
 
-// MUI useMediaQuery reads window.matchMedia
+// useMediaQuery reads window.matchMedia
 const mockMatchMedia = (matches: boolean) =>
   vi.fn().mockImplementation((query: string) => ({
     matches,
@@ -19,10 +19,24 @@ vi.mock('../helpers/CommonHelpers', () => ({
   isLandscape: vi.fn().mockReturnValue(false),
 }));
 
+// The materia-ui drawer measures itself with ResizeObserver and waits on
+// element.getAnimations(), neither of which jsdom implements
+Element.prototype.getAnimations ??= () => [];
+
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 beforeEach(() => {
   Object.defineProperty(window, 'matchMedia', { writable: true, value: mockMatchMedia(false) });
+  vi.stubGlobal('ResizeObserver', ResizeObserverStub);
   localStorage.clear();
+  document.documentElement.removeAttribute('data-mako-theme');
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 function renderHome(path = '/') {
   return render(
@@ -32,8 +46,8 @@ function renderHome(path = '/') {
   );
 }
 
-// Both the AppBar hamburger and the FAB share the "open/close navigation drawer" label.
-// The AppBar hamburger has aria-controls="nav-drawer"; the FAB does not.
+// Both the app bar menu button and the FAB share the "open/close navigation drawer" label.
+// The app bar menu button has aria-controls="nav-drawer"; the FAB does not.
 function getDrawerToggleBtn(label: RegExp | string) {
   return screen
     .getAllByLabelText(label)
@@ -61,7 +75,7 @@ describe('Home', () => {
     renderHome();
     fireEvent.click(getDrawerToggleBtn(/open navigation drawer/i));
     // Stats widget heading only appears when the drawer is open
-    expect(screen.getByText(/site stats/i)).toBeInTheDocument();
+    expect(screen.getByText('STATUS')).toBeInTheDocument();
   });
 
   it('closes drawer via chevron button', () => {
@@ -72,11 +86,19 @@ describe('Home', () => {
     fireEvent.click(getDrawerToggleBtn(/close navigation drawer/i));
   });
 
-  it('toggles theme via the theme button', () => {
+  it('cycles the window colour via the colour button', () => {
     renderHome();
-    const themeBtn = screen.getByLabelText(/switch to light mode/i);
-    fireEvent.click(themeBtn);
-    expect(screen.getByLabelText(/switch to dark mode/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/window colour: classic blue/i));
+    expect(screen.getByLabelText(/window colour: mako green/i)).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('data-mako-theme', 'mako');
+  });
+
+  it('keeps sound effects off until toggled on', () => {
+    renderHome();
+    const soundBtn = screen.getByRole('button', { name: 'menu sound effects' });
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(soundBtn);
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('skip link focuses main content on click', () => {

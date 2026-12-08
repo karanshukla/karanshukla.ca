@@ -1,15 +1,5 @@
-import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
-import Link from '@mui/material/Link';
-import Paper from '@mui/material/Paper';
-import Skeleton from '@mui/material/Skeleton';
-import Typography from '@mui/material/Typography';
-import type { SxProps } from '@mui/material/styles';
-import ForkRightIcon from '@mui/icons-material/ForkRight';
-import StarIcon from '@mui/icons-material/Star';
+import { Badge, Skeleton, Window } from '@bruceblay/materia-ui';
 import { useGitHubRepo } from '../hooks/CommonHooks';
-
-const headerLinkTouchTarget: SxProps = { display: 'inline-block', px: 1, py: '14px', mx: -1, my: '-14px' };
 
 interface ProjectCardProps {
   owner: string;
@@ -24,7 +14,7 @@ interface ProjectCardProps {
 export function RepoStats({ owner, repo, url }: { owner: string; repo: string; url: string }) {
   const { data, loading } = useGitHubRepo(owner, repo);
 
-  if (loading) return <Skeleton variant="rectangular" height={24} sx={{ mt: 1, borderRadius: 1 }} />;
+  if (loading) return <Skeleton height={24} />;
   if (!data) return null;
 
   const updatedAt = new Date(data.updated_at).toLocaleDateString('en-CA', {
@@ -34,21 +24,34 @@ export function RepoStats({ owner, repo, url }: { owner: string; repo: string; u
   });
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
-      {data.language && <Chip label={data.language} size="small" variant="outlined" />}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} aria-label={`${data.stargazers_count} stars`}>
-        <StarIcon sx={{ fontSize: 16, color: 'text.secondary' }} aria-hidden="true" />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }} aria-hidden="true">{data.stargazers_count}</Typography>
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }} aria-label={`${data.forks_count} forks`}>
-        <ForkRightIcon sx={{ fontSize: 16, color: 'text.secondary' }} aria-hidden="true" />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }} aria-hidden="true">{data.forks_count}</Typography>
-      </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>updated {updatedAt}</Typography>
-      <Link href={url} target="_blank" rel="noopener noreferrer" variant="caption" aria-label={`view ${repo} on github (opens in new tab)`}>
+    <div className="meta-row">
+      {data.language && <Badge>{data.language}</Badge>}
+      <span className="repo-stat" aria-label={`${data.stargazers_count} stars`}>
+        <span className="mako-label" aria-hidden="true">
+          STR
+        </span>
+        <span className="mako-num" aria-hidden="true">
+          {data.stargazers_count}
+        </span>
+      </span>
+      <span className="repo-stat" aria-label={`${data.forks_count} forks`}>
+        <span className="mako-label" aria-hidden="true">
+          FRK
+        </span>
+        <span className="mako-num" aria-hidden="true">
+          {data.forks_count}
+        </span>
+      </span>
+      <span className="muted">updated {updatedAt}</span>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`view ${repo} on github (opens in new tab)`}
+      >
         view on github
-      </Link>
-    </Box>
+      </a>
+    </div>
   );
 }
 
@@ -64,35 +67,33 @@ export default function ProjectCard({
   const githubUrl = `https://github.com/${owner}/${repo}`;
 
   return (
-    <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-        <Typography variant="h6">{title}</Typography>
-        {liveUrl ? (
-          <Link href={liveUrl} target="_blank" rel="noopener noreferrer" variant="caption" sx={headerLinkTouchTarget} aria-label={`${title} live site (opens in new tab)`}>
-            {liveUrl.replace(/^https?:\/\//, '')}
-          </Link>
-        ) : (
-          <Link href={githubUrl} target="_blank" rel="noopener noreferrer" variant="caption" sx={headerLinkTouchTarget} aria-label={`${title} on github (opens in new tab)`}>
-            github
-          </Link>
-        )}
-      </Box>
+    <Window className="panel">
+      <div className="panel-header">
+        <h3 className="panel-title">{title}</h3>
+        <a
+          href={liveUrl ?? githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="header-link"
+          aria-label={`${title} ${liveUrl ? 'live site' : 'on github'} (opens in new tab)`}
+        >
+          {liveUrl ? liveUrl.replace(/^https?:\/\//, '') : 'github'}
+        </a>
+      </div>
 
-      <Typography variant="subtitle2" sx={{ color: 'text.secondary' }} gutterBottom>
-        {subtitle}
-      </Typography>
+      <p className="panel-subtitle">{subtitle}</p>
 
-      <Typography variant="body2" sx={{ mt: 0.5, flexGrow: 1 }}>
-        {description}
-      </Typography>
+      <p className="panel-grow">{description}</p>
 
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2 }}>
+      <div className="badge-row">
         {techStack.map((t) => (
-          <Chip key={t} label={t} size="small" color="primary" variant="outlined" />
+          <Badge key={t} variant="cyan">
+            {t}
+          </Badge>
         ))}
-      </Box>
+      </div>
 
       <RepoStats owner={owner} repo={repo} url={githubUrl} />
-    </Paper>
+    </Window>
   );
 }
