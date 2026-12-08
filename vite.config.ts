@@ -17,14 +17,6 @@ export default defineConfig({
     prerenderBlogPages(),
   ],
   base: '/',
-  resolve: {
-    // react-transition-group ships a bare directory with no exports field; ESM
-    // resolution rejects directory imports, so point directly at the CJS file.
-    alias: {
-      'react-transition-group/TransitionGroupContext':
-        'react-transition-group/cjs/TransitionGroupContext.js',
-    },
-  },
   server: {
     port: 3000,
     open: true,
@@ -38,14 +30,6 @@ export default defineConfig({
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/tests/setupTests.ts'],
-    server: {
-      deps: {
-        // Force these through Vite so the resolve.alias above fixes the
-        // directory-import issue in react-transition-group on ESM, and so
-        // material-color-utilities' extensionless ESM imports resolve.
-        inline: ['@mui/material', 'react-transition-group', '@material/material-color-utilities'],
-      },
-    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json-summary'],

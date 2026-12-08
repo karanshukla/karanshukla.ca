@@ -10,12 +10,27 @@ vi.mock('../data/stats.json', () => ({
 }));
 
 describe('SiteStatsWidget with poor scores', () => {
-  it('colours low scores as errors and middling scores as warnings', () => {
+  it('rates low scores as poor and middling scores as fair', () => {
     render(<SiteStatsWidget open />);
-    const [coverage, accessibility, performance] = screen.getAllByRole('progressbar');
-    expect(coverage).toHaveClass('MuiLinearProgress-colorError');
-    expect(accessibility).toHaveClass('MuiLinearProgress-colorWarning');
-    expect(performance).toHaveClass('MuiLinearProgress-colorError');
+    const [coverage, accessibility, performance] = screen
+      .getAllByRole('meter')
+      .map((meter) => meter.closest('[data-score]'));
+    expect(coverage).toHaveAttribute('data-score', 'poor');
+    expect(accessibility).toHaveAttribute('data-score', 'fair');
+    expect(performance).toHaveAttribute('data-score', 'poor');
+  });
+
+  it('colours the score values to match their rating', () => {
+    render(<SiteStatsWidget open />);
+    expect(screen.getByText('50/100')).toHaveClass('mako-red');
+    expect(screen.getByText('80/100')).toHaveClass('mako-yellow');
+    expect(screen.getByText('5.0s')).toHaveClass('mako-red');
+  });
+
+  it('shows the coverage breakdown in the stat table', () => {
+    render(<SiteStatsWidget open />);
+    expect(screen.getByText('Statements')).toBeInTheDocument();
+    expect(screen.getAllByText('50%')).toHaveLength(3);
   });
 
   it('shows slow paint and layout shift values', () => {
