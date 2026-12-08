@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Button } from '@bruceblay/materia-ui';
+import Button from '@mui/material/Button';
 import { AsherZone, disableAsherZone } from '../modules/AsherZone';
 
 function AsherZoneContent() {
@@ -17,7 +17,20 @@ function AsherZoneContent() {
   };
 
   return (
-    <Button className="page-exit-button" sound="cancel" onClick={exit}>
+    <Button
+      variant="contained"
+      color="primary"
+      onClick={exit}
+      sx={{
+        position: 'fixed',
+        top: 72,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 10001,
+        boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+        textTransform: 'none',
+      }}
+    >
       exit the asher zone
     </Button>
   );

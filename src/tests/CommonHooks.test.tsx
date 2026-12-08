@@ -2,13 +2,10 @@ import { renderHook, act, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import {
   useGitHubRepo,
+  useAppTheme,
   useKeyboardShortcuts,
-  useMediaQuery,
-  useSoundPreference,
-  useWindowTheme,
   navShortcuts,
 } from '../hooks/CommonHooks';
-import { windowThemes } from '../constants/windowThemes';
 
 // ── useGitHubRepo ────────────────────────────────────────────────────────────
 
@@ -38,17 +35,18 @@ describe('useGitHubRepo', () => {
   });
 });
 
-// ── useMediaQuery ────────────────────────────────────────────────────────────
+// ── useAppTheme ──────────────────────────────────────────────────────────────
 
-describe('useMediaQuery', () => {
+describe('useAppTheme', () => {
+  beforeEach(() => localStorage.clear());
   afterEach(() => vi.unstubAllGlobals());
 
-  const stubMatchMedia = (initial: boolean) => {
+  const stubDeviceScheme = (light: boolean) => {
     let notify: (event: { matches: boolean }) => void = () => {};
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation(() => ({
-        matches: initial,
+        matches: light,
         addEventListener: (_type: string, listener: typeof notify) => (notify = listener),
         removeEventListener: vi.fn(),
       })),
@@ -56,88 +54,76 @@ describe('useMediaQuery', () => {
     return (matches: boolean) => act(() => notify({ matches }));
   };
 
-  it('reports the current match', () => {
-    stubMatchMedia(true);
-    const { result } = renderHook(() => useMediaQuery('(max-width:599px)'));
-    expect(result.current).toBe(true);
+  it('defaults to dark mode', () => {
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(true);
   });
 
-  it('updates when the query result changes', () => {
-    const change = stubMatchMedia(false);
-    const { result } = renderHook(() => useMediaQuery('(max-width:599px)'));
-    change(true);
-    expect(result.current).toBe(true);
-  });
-});
-
-// ── useWindowTheme ───────────────────────────────────────────────────────────
-
-describe('useWindowTheme', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    document.documentElement.removeAttribute('data-mako-theme');
+  it('reads light mode from localStorage', () => {
+    localStorage.setItem('theme', 'light');
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(false);
   });
 
-  it('defaults to classic blue with no theme attribute', () => {
-    const { result } = renderHook(() => useWindowTheme());
-    expect(result.current.windowTheme.id).toBe('classic');
-    expect(document.documentElement).not.toHaveAttribute('data-mako-theme');
+  it('toggles from dark to light and persists to localStorage', () => {
+    const { result } = renderHook(() => useAppTheme());
+    act(() => result.current.toggleTheme());
+    expect(result.current.isDark).toBe(false);
+    expect(localStorage.getItem('theme')).toBe('light');
   });
 
-  it('reads the saved window colour from localStorage', () => {
-    localStorage.setItem('windowTheme', 'crimson');
-    const { result } = renderHook(() => useWindowTheme());
-    expect(result.current.windowTheme.id).toBe('crimson');
-    expect(document.documentElement).toHaveAttribute('data-mako-theme', 'crimson');
+  it('toggles from light to dark', () => {
+    localStorage.setItem('theme', 'light');
+    const { result } = renderHook(() => useAppTheme());
+    act(() => result.current.toggleTheme());
+    expect(result.current.isDark).toBe(true);
+  });
+
+  it('returns a theme object', () => {
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.theme).toBeDefined();
+    expect(result.current.theme.palette).toBeDefined();
+  });
+
+  it('follows a light device preference when nothing is saved', () => {
+    stubDeviceScheme(true);
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(false);
+  });
+
+  it('follows a dark device preference when nothing is saved', () => {
+    stubDeviceScheme(false);
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(true);
+  });
+
+  it('prefers the saved choice over the device preference', () => {
+    stubDeviceScheme(true);
+    localStorage.setItem('theme', 'dark');
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(true);
   });
 
   it('ignores an unrecognised saved value', () => {
-    localStorage.setItem('windowTheme', 'plaid');
-    const { result } = renderHook(() => useWindowTheme());
-    expect(result.current.windowTheme.id).toBe('classic');
+    stubDeviceScheme(true);
+    localStorage.setItem('theme', 'purple');
+    const { result } = renderHook(() => useAppTheme());
+    expect(result.current.isDark).toBe(false);
   });
 
-  it('cycles to the next colour and persists it', () => {
-    const { result } = renderHook(() => useWindowTheme());
-    expect(result.current.nextWindowTheme.id).toBe('mako');
-    act(() => result.current.cycleWindowTheme());
-    expect(result.current.windowTheme.id).toBe('mako');
-    expect(localStorage.getItem('windowTheme')).toBe('mako');
-    expect(document.documentElement).toHaveAttribute('data-mako-theme', 'mako');
+  it('switches when the device preference changes and nothing is saved', () => {
+    const changeDevice = stubDeviceScheme(false);
+    const { result } = renderHook(() => useAppTheme());
+    changeDevice(true);
+    expect(result.current.isDark).toBe(false);
   });
 
-  it('wraps from the last colour back to the first', () => {
-    localStorage.setItem('windowTheme', windowThemes[windowThemes.length - 1].id);
-    const { result } = renderHook(() => useWindowTheme());
-    act(() => result.current.cycleWindowTheme());
-    expect(result.current.windowTheme.id).toBe('classic');
-    expect(document.documentElement).not.toHaveAttribute('data-mako-theme');
-  });
-});
-
-// ── useSoundPreference ───────────────────────────────────────────────────────
-
-describe('useSoundPreference', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('starts with sound off', () => {
-    const { result } = renderHook(() => useSoundPreference());
-    expect(result.current.soundOn).toBe(false);
-  });
-
-  it('remembers that sound was turned on', () => {
-    localStorage.setItem('sound', 'on');
-    const { result } = renderHook(() => useSoundPreference());
-    expect(result.current.soundOn).toBe(true);
-  });
-
-  it('toggles and persists the choice', () => {
-    const { result } = renderHook(() => useSoundPreference());
-    act(() => result.current.toggleSound());
-    expect(result.current.soundOn).toBe(true);
-    expect(localStorage.getItem('sound')).toBe('on');
-    act(() => result.current.toggleSound());
-    expect(localStorage.getItem('sound')).toBe('off');
+  it('keeps the saved choice when the device preference changes', () => {
+    const changeDevice = stubDeviceScheme(false);
+    const { result } = renderHook(() => useAppTheme());
+    act(() => result.current.toggleTheme());
+    changeDevice(false);
+    expect(result.current.isDark).toBe(false);
   });
 });
 

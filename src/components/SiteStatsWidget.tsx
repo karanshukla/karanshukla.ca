@@ -1,30 +1,24 @@
-import { Gauge, StatTable } from '@bruceblay/materia-ui';
+import Box from '@mui/material/Box';
+import LinearProgress from '@mui/material/LinearProgress';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
+import AccessibilityNewIcon from '@mui/icons-material/AccessibilityNew';
+import DataUsageIcon from '@mui/icons-material/DataUsage';
+import SpeedIcon from '@mui/icons-material/Speed';
 import statsData from '../data/stats.json';
 
-type Score = 'good' | 'fair' | 'poor';
+type ScoreColor = 'success' | 'warning' | 'error';
 
-const scoreInk: Record<Score, string> = {
-  good: 'mako-green',
-  fair: 'mako-yellow',
-  poor: 'mako-red',
-};
-
-function rateScore(val: number, high = 90, mid = 70): Score {
-  if (val >= high) return 'good';
-  if (val >= mid) return 'fair';
-  return 'poor';
+function scoreColor(val: number, high = 90, mid = 70): ScoreColor {
+  if (val >= high) return 'success';
+  if (val >= mid) return 'warning';
+  return 'error';
 }
 
-function rateLcp(ms: number): Score {
-  if (ms <= 2500) return 'good';
-  if (ms <= 4000) return 'fair';
-  return 'poor';
-}
-
-function rateCls(shift: number): Score {
-  if (shift <= 0.1) return 'good';
-  if (shift <= 0.25) return 'fair';
-  return 'poor';
+function lcpColor(ms: number): ScoreColor {
+  if (ms <= 2500) return 'success';
+  if (ms <= 4000) return 'warning';
+  return 'error';
 }
 
 function timeAgo(isoString: string): string {
@@ -36,30 +30,46 @@ function timeAgo(isoString: string): string {
 
 const isPending = statsData.coverage.lines === 0 && statsData.lighthouse.accessibility === 0;
 
-interface StatGaugeProps {
+interface StatRowProps {
   label: string;
-  name: string;
-  variant: 'hp' | 'mp';
+  sublabel?: string;
   value: number;
   displayValue: string;
+  color: ScoreColor;
+  tooltip?: string;
+  children?: React.ReactNode;
 }
 
-function StatGauge({ label, name, variant, value, displayValue }: StatGaugeProps) {
-  const score = rateScore(value);
+function StatRow({ label, sublabel, value, displayValue, color, tooltip, children }: StatRowProps) {
   return (
-    <div className="stat-row" data-score={score}>
-      <Gauge
-        variant={variant}
-        value={value}
-        max={100}
-        label={<abbr title={name}>{label}</abbr>}
-        valueText={<span className={scoreInk[score]}>{displayValue}</span>}
-      />
-    </div>
+    <Box sx={{ mb: 1.5 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 0.4 }}>
+        <Box>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+            {label}
+          </Typography>
+          {sublabel && (
+            <Typography variant="caption" sx={{ ml: 0.5, color: 'text.secondary' }}>
+              {sublabel}
+            </Typography>
+          )}
+        </Box>
+        <Typography variant="body2" sx={{ fontWeight: 700, color: `${color}.main` }}>
+          {displayValue}
+        </Typography>
+      </Box>
+      <Tooltip title={tooltip ?? ''} disableHoverListener={!tooltip}>
+        <LinearProgress
+          variant="determinate"
+          value={value}
+          color={color}
+          sx={{ height: 3, borderRadius: 2, cursor: tooltip ? 'default' : undefined }}
+        />
+      </Tooltip>
+      {children}
+    </Box>
   );
 }
-
-const scored = (value: string, score: Score) => <span className={scoreInk[score]}>{value}</span>;
 
 interface SiteStatsWidgetProps {
   open: boolean;
@@ -71,88 +81,89 @@ function SiteStatsWidget({ open }: SiteStatsWidgetProps) {
   if (!open) {
     if (isPending) return null;
     return (
-      <div className="site-stats-rail">
-        <span
-          className={`mako-num ${scoreInk[rateScore(coverage.lines)]}`}
-          title={`coverage ${coverage.lines}%`}
-        >
-          {Math.round(coverage.lines)}
-        </span>
-        <span
-          className={`mako-num ${scoreInk[rateScore(lighthouse.accessibility)]}`}
-          title={`accessibility ${lighthouse.accessibility}`}
-        >
-          {lighthouse.accessibility}
-        </span>
-        <span
-          className={`mako-num ${scoreInk[rateScore(lighthouse.performance)]}`}
-          title={`performance ${lighthouse.performance}`}
-        >
-          {lighthouse.performance}
-        </span>
-      </div>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 2 }}>
+        <Tooltip title={`coverage ${coverage.lines}%`} placement="right">
+          <DataUsageIcon sx={{ fontSize: 20, color: `${scoreColor(coverage.lines)}.main` }} />
+        </Tooltip>
+        <Tooltip title={`accessibility ${lighthouse.accessibility}`} placement="right">
+          <AccessibilityNewIcon sx={{ fontSize: 20, color: `${scoreColor(lighthouse.accessibility)}.main` }} />
+        </Tooltip>
+        <Tooltip title={`performance ${lighthouse.performance}`} placement="right">
+          <SpeedIcon sx={{ fontSize: 20, color: `${scoreColor(lighthouse.performance)}.main` }} />
+        </Tooltip>
+      </Box>
     );
   }
 
   return (
-    <div className="site-stats">
-      <span className="mako-label site-stats-heading">STATUS</span>
+    <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
+      <Typography
+        variant="caption"
+        sx={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.6rem', display: 'block', mb: 1.25, color: 'text.secondary' }}
+      >
+        site stats
+      </Typography>
 
       {isPending ? (
-        <span className="muted stat-caption">pending first run</span>
+        <Typography variant="caption" sx={{ fontStyle: 'italic', color: 'text.secondary' }}>
+          pending first run
+        </Typography>
       ) : (
         <>
-          <StatGauge
-            label="COV"
-            name="code coverage"
-            variant="hp"
+          <StatRow
+            label="code coverage"
             value={coverage.lines}
-            displayValue={`${coverage.lines}/100`}
+            displayValue={`${coverage.lines}%`}
+            color={scoreColor(coverage.lines)}
+            tooltip={`statements ${coverage.statements}% · branches ${coverage.branches}% · functions ${coverage.functions}%`}
           />
-          <StatGauge
-            label="A11Y"
-            name="accessibility"
-            variant="mp"
+
+          <StatRow
+            label="accessibility"
+            sublabel="wcag 2.1"
             value={lighthouse.accessibility}
-            displayValue={`${lighthouse.accessibility}/100`}
+            displayValue={`${lighthouse.accessibility}`}
+            color={scoreColor(lighthouse.accessibility)}
           />
-          <StatGauge
-            label="PERF"
-            name="performance"
-            variant="hp"
+
+          <StatRow
+            label="performance"
             value={lighthouse.performance}
-            displayValue={`${lighthouse.performance}/100`}
-          />
-          <StatTable
-            className="stat-table"
-            rows={[
-              {
-                label: 'Statements',
-                value: scored(`${coverage.statements}%`, rateScore(coverage.statements)),
-              },
-              {
-                label: 'Branches',
-                value: scored(`${coverage.branches}%`, rateScore(coverage.branches)),
-              },
-              {
-                label: 'Functions',
-                value: scored(`${coverage.functions}%`, rateScore(coverage.functions)),
-              },
-              {
-                label: 'Paint',
-                value: scored(`${(lighthouse.lcp / 1000).toFixed(1)}s`, rateLcp(lighthouse.lcp)),
-              },
-              {
-                label: 'Shift',
-                value: scored(lighthouse.cls.toFixed(3), rateCls(lighthouse.cls)),
-              },
-            ]}
-          />
+            displayValue={`${lighthouse.performance}`}
+            color={scoreColor(lighthouse.performance)}
+          >
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 0.75 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  largest contentful paint
+                </Typography>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: `${lcpColor(lighthouse.lcp)}.main` }}>
+                  {(lighthouse.lcp / 1000).toFixed(1)}s
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                  cumulative layout shift
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontWeight: 600,
+                    color: lighthouse.cls <= 0.1 ? 'success.main' : lighthouse.cls <= 0.25 ? 'warning.main' : 'error.main',
+                  }}
+                >
+                  {lighthouse.cls.toFixed(3)}
+                </Typography>
+              </Box>
+            </Box>
+          </StatRow>
         </>
       )}
 
-      <span className="muted stat-caption">updated {timeAgo(generatedAt)}</span>
-    </div>
+      <Typography variant="caption" sx={{ display: 'block', mt: 0.5, fontSize: '0.6rem', color: 'text.secondary' }}>
+        updated {timeAgo(generatedAt)}
+      </Typography>
+    </Box>
   );
 }
 

@@ -1,6 +1,12 @@
-import { Window } from '@bruceblay/materia-ui';
+import Typography from '@mui/material/Typography';
+import Grid from '@mui/material/Grid';
+import Paper from '@mui/material/Paper';
+import Slide from '@mui/material/Slide';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Divider from '@mui/material/Divider';
+import Box from '@mui/material/Box';
 import ProjectCard from './ProjectCard';
-import SectionDivider from './SectionDivider';
 import { usePageTitle } from '../hooks/CommonHooks';
 
 const projects = [
@@ -49,49 +55,91 @@ const projects = [
 function ExperienceContent() {
   usePageTitle('experience');
   return (
-    <div className="page">
-      <div className="grid grid--main-aside">
-        <Window className="panel min-height">
-          <h2 className="panel-title">software developer / technical support engineer</h2>
-          <ul className="orb-list">
-            <li>
-              working with a php backend and react frontend to build and ship new features and bug
-              fixes
-            </li>
-            <li>
-              developing restful apis and integrations with other saas platforms to improve customer
-              workflows
-            </li>
-            <li>reworked in-app user permission systems to improve access control</li>
-            <li>built internal tooling to improve efficiency across customer experience teams</li>
-          </ul>
-        </Window>
+    <Grid container spacing={3}>
+      <Grid size={{ xs: 12, md: 8, lg: 9 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              software developer / technical support engineer
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>
+                  working with a php backend and react frontend to build and ship new features and
+                  bug fixes
+                </ListItem>
+                <ListItem>
+                  developing restful apis and integrations with other saas platforms to improve
+                  customer workflows
+                </ListItem>
+                <ListItem>
+                  reworked in-app user permission systems to improve access control
+                </ListItem>
+                <ListItem>
+                  built internal tooling to improve efficiency across customer experience teams
+                </ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
 
-        <Window className="panel min-height">
-          <h2 className="panel-title panel-title--small">prior experience</h2>
-          <ul className="orb-list">
-            <li>technical lead and analyst (saas support, escalations, sql reporting)</li>
-            <li>engineering intern (plm automation, .net/c++, cad workflows)</li>
-          </ul>
-        </Window>
-      </div>
+      <Grid size={{ xs: 12, md: 4, lg: 3 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h6" gutterBottom>
+              prior experience
+            </Typography>
+            <Typography variant="body2" component="div">
+              <List>
+                <ListItem>
+                  technical lead and analyst (saas support, escalations, sql reporting)
+                </ListItem>
+                <ListItem>engineering intern (plm automation, .net/c++, cad workflows)</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
 
-      <Window className="panel">
-        <h2 className="panel-title">education</h2>
-        <ul className="orb-list">
-          <li>b.a.sc in mechanical engineering (university of toronto)</li>
-          <li>minor in sustainable energy engineering</li>
-        </ul>
-      </Window>
+      <Grid size={12}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column' }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              education
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>b.a.sc in mechanical engineering (university of toronto)</ListItem>
+                <ListItem>minor in sustainable energy engineering</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
 
-      <SectionDivider>open source projects</SectionDivider>
-
-      <div className="grid grid--2">
-        {projects.map((p) => (
-          <ProjectCard key={p.repo} {...p} />
-        ))}
-      </div>
-    </div>
+      <Grid size={12}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Box>
+            <Divider sx={{ mb: 3 }}>
+              <Typography
+                variant="overline"
+                sx={{ textTransform: 'none', color: 'text.secondary' }}
+              >
+                open source projects
+              </Typography>
+            </Divider>
+            <Grid container spacing={3}>
+              {projects.map((p) => (
+                <Grid key={p.repo} size={{ xs: 12, md: 6 }}>
+                  <ProjectCard {...p} />
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+        </Slide>
+      </Grid>
+    </Grid>
   );
 }
 

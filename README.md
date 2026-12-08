@@ -39,7 +39,7 @@ Numpad keys 1 through 4 navigate between the main sections of the site. You prob
 | ---------- | ------------------------------------- |
 | Framework  | React 18 + TypeScript                 |
 | Build      | Vite                                  |
-| UI         | materia-ui (FF7-style components)     |
+| UI         | Material UI v9 + Emotion              |
 | Routing    | React Router v7                       |
 | State      | Zustand v5                            |
 | Testing    | Vitest + React Testing Library        |
@@ -113,5 +113,5 @@ GitHub Pages serves the `gh-pages` branch at the custom domain.
 
 - [Anthropic API](https://docs.claude.com) for LLM-powered commit summaries (Claude Haiku 5.5)
 - [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) for automated performance auditing
-- [materia-ui](https://materia-ui.com/) for components, pixel fonts and menu sound effects
+- [Material UI](https://mui.com/) for components and theming
 - [shields.io](https://shields.io/) for badges

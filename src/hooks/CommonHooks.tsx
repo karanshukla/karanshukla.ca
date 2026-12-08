@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { defaultWindowTheme, windowThemes, type WindowTheme } from '../constants/windowThemes';
+import { createTheme, Theme } from '@mui/material/styles';
+import { materialSchemes } from '../constants/materialSchemes';
 
 // --- GitHub API ---
 
@@ -70,68 +71,158 @@ export const usePageTitle = (title: string): void => {
   }, [title]);
 };
 
-// --- Media queries ---
+// --- Theme ---
 
-export const useMediaQuery = (query: string): boolean => {
-  const [matches, setMatches] = useState(() => window.matchMedia?.(query).matches ?? false);
+type ThemeMode = 'light' | 'dark';
 
-  useEffect(() => {
-    const list = window.matchMedia?.(query);
-    if (!list) return;
-    const onChange = (event: MediaQueryListEvent): void => setMatches(event.matches);
-    list.addEventListener('change', onChange);
-    return () => list.removeEventListener('change', onChange);
-  }, [query]);
+const LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
 
-  return matches;
+const savedThemeMode = (): ThemeMode | null => {
+  const saved = localStorage.getItem('theme');
+  return saved === 'light' || saved === 'dark' ? saved : null;
 };
 
-// --- Window colour theme ---
-
-const WINDOW_THEME_KEY = 'windowTheme';
-
-const savedWindowTheme = (): WindowTheme =>
-  windowThemes.find((theme) => theme.id === localStorage.getItem(WINDOW_THEME_KEY)) ??
-  defaultWindowTheme;
-
-export const useWindowTheme = (): {
-  windowTheme: WindowTheme;
-  nextWindowTheme: WindowTheme;
-  cycleWindowTheme: () => void;
-} => {
-  const [windowTheme, setWindowTheme] = useState<WindowTheme>(savedWindowTheme);
-  const nextWindowTheme =
-    windowThemes[(windowThemes.indexOf(windowTheme) + 1) % windowThemes.length];
-
-  const cycleWindowTheme = (): void => {
-    setWindowTheme(nextWindowTheme);
-    localStorage.setItem(WINDOW_THEME_KEY, nextWindowTheme.id);
-  };
+const useDeviceThemeMode = (): ThemeMode => {
+  const [mode, setMode] = useState<ThemeMode>(() =>
+    window.matchMedia?.(LIGHT_SCHEME_QUERY).matches ? 'light' : 'dark',
+  );
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (windowTheme === defaultWindowTheme) root.removeAttribute('data-mako-theme');
-    else root.setAttribute('data-mako-theme', windowTheme.id);
+    const query = window.matchMedia?.(LIGHT_SCHEME_QUERY);
+    if (!query) return;
+    const onChange = (event: MediaQueryListEvent): void =>
+      setMode(event.matches ? 'light' : 'dark');
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  return mode;
+};
+
+export const useAppTheme = (): { theme: Theme; toggleTheme: () => void; isDark: boolean } => {
+  const deviceMode = useDeviceThemeMode();
+  const [savedMode, setSavedMode] = useState<ThemeMode | null>(savedThemeMode);
+  const mode = savedMode ?? deviceMode;
+
+  const toggleTheme = (): void => {
+    const next = mode === 'dark' ? 'light' : 'dark';
+    setSavedMode(next);
+    localStorage.setItem('theme', next);
+  };
+
+  const theme = useMemo(() => {
+    const colors = materialSchemes[mode];
+    return createTheme({
+      palette: {
+        mode,
+        primary: { main: colors.primary, contrastText: colors.onPrimary },
+        secondary: { main: colors.secondary },
+        error: { main: colors.error },
+        background: { default: colors.surface, paper: colors.surfaceContainer },
+        text: { primary: colors.onSurface, secondary: colors.onSurfaceVariant },
+        divider: colors.outlineVariant,
+      },
+      typography: {
+        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+        h3: { fontWeight: 400 },
+        h4: { fontWeight: 400 },
+        h5: { fontWeight: 400 },
+        h6: { fontWeight: 500 },
+        button: { textTransform: 'none', fontWeight: 500 },
+      },
+      shape: {
+        borderRadius: 12,
+      },
+      components: {
+        MuiPaper: {
+          defaultProps: { elevation: 0 },
+          styleOverrides: {
+            root: { backgroundImage: 'none' },
+          },
+        },
+        MuiAppBar: {
+          defaultProps: { elevation: 0 },
+          styleOverrides: {
+            root: {
+              backgroundColor: colors.surface,
+              color: colors.onSurface,
+            },
+          },
+        },
+        MuiDrawer: {
+          styleOverrides: {
+            paper: {
+              backgroundColor: colors.surfaceContainerLow,
+              borderRight: 'none',
+            },
+            modal: {
+              '& .MuiDrawer-paper': { borderRadius: '0 16px 16px 0' },
+            },
+          },
+        },
+        MuiIconButton: {
+          styleOverrides: {
+            sizeMedium: { padding: 12 },
+          },
+        },
+        MuiListItemButton: {
+          styleOverrides: {
+            root: {
+              borderRadius: 28,
+              margin: '2px 12px',
+              width: 'calc(100% - 24px)',
+              '&.active, &[aria-current="page"]': {
+                backgroundColor: colors.secondaryContainer,
+                color: colors.onSecondaryContainer,
+                '& .MuiListItemIcon-root': { color: colors.onSecondaryContainer },
+              },
+              '&.active:hover, &[aria-current="page"]:hover': {
+                backgroundColor: colors.secondaryContainer,
+              },
+            },
+          },
+        },
+        MuiListItemIcon: {
+          styleOverrides: {
+            root: { minWidth: 40, color: colors.onSurfaceVariant },
+          },
+        },
+        MuiDivider: {
+          styleOverrides: {
+            root: { borderColor: colors.outlineVariant },
+          },
+        },
+        MuiChip: {
+          styleOverrides: {
+            root: { borderRadius: 8, fontWeight: 500 },
+            outlined: { borderColor: colors.outline },
+          },
+        },
+        MuiButton: {
+          styleOverrides: {
+            root: { borderRadius: 20 },
+          },
+        },
+        MuiFab: {
+          styleOverrides: {
+            root: {
+              borderRadius: 16,
+              backgroundColor: colors.primaryContainer,
+              color: colors.onPrimaryContainer,
+              boxShadow: '0 1px 3px rgba(0,0,0,0.3), 0 4px 8px 3px rgba(0,0,0,0.15)',
+              '&:hover': { backgroundColor: colors.primaryContainer },
+            },
+          },
+        },
+      },
+    });
+  }, [mode]);
+
+  useEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', windowTheme.topLeft);
-  }, [windowTheme]);
+      ?.setAttribute('content', theme.palette.background.default);
+  }, [theme]);
 
-  return { windowTheme, nextWindowTheme, cycleWindowTheme };
-};
-
-// --- Menu sound effects ---
-
-const SOUND_KEY = 'sound';
-
-export const useSoundPreference = (): { soundOn: boolean; toggleSound: () => void } => {
-  const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) === 'on');
-
-  const toggleSound = (): void => {
-    const next = !soundOn;
-    setSoundOn(next);
-    localStorage.setItem(SOUND_KEY, next ? 'on' : 'off');
-  };
-
-  return { soundOn, toggleSound };
+  return { theme, toggleTheme, isDark: mode === 'dark' };
 };
