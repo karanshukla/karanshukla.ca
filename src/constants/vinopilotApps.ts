@@ -44,7 +44,7 @@ export const deepDives: DeepDive[] = [
       {
         problem: 'openvino breaks the embedding model',
         detail:
-          'it converts one type of layer wrong, so results were poor. i rewrote those layers with simpler operations, and search quality went from 0.58 to 0.85 on a standard benchmark.',
+          'it converts one type of layer wrong. i rewrote those layers with simpler operations, and search quality went from 0.58 to 0.85 on a standard benchmark.',
       },
       {
         problem: 'the npu only runs fixed sizes',
@@ -52,7 +52,7 @@ export const deepDives: DeepDive[] = [
           'every search would pay for the longest possible query, so short queries get their own small model shape.',
       },
       {
-        problem: 'a model can compile and still be wrong',
+        problem: 'a compiled model giving wrong answers',
         detail:
           "on startup each model checks its npu output against known-good cpu results, and switches to the cpu if they don't match.",
       },
@@ -64,7 +64,7 @@ export const deepDives: DeepDive[] = [
       {
         problem: 'sharing the npu',
         detail:
-          'indexing sends one document at a time, so face unlock or dictation never waits long.',
+          'indexing sends one document at a time, so face unlock or dictation only has to wait for one document to finish.',
       },
     ],
     links: [
@@ -141,8 +141,7 @@ export const deepDives: DeepDive[] = [
       },
       {
         problem: 'the npu resetting mid-sentence',
-        detail:
-          'if another app crashes the npu, vinowhisper reloads the model and carries on instead of giving up on it.',
+        detail: 'if another app crashes the npu, vinowhisper reloads the model and keeps going.',
       },
     ],
     links: [
