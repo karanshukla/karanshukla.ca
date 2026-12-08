@@ -1,30 +1,71 @@
-import { Badge, Window } from '@bruceblay/materia-ui';
-import { Link } from 'react-router';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import Link from '@mui/material/Link';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import ArticleIcon from '@mui/icons-material/Article';
+import { Link as RouterLink } from 'react-router';
 import { blogPosts, readingMinutes } from '../helpers/blogHelpers';
 
 function LatestPostWidget() {
   const [post] = blogPosts;
 
   return (
-    <Window className="panel">
-      <div className="panel-header">
-        <span className="mako-label">latest post</span>
-        {post && <Badge variant="yellow">{`${readingMinutes(post.content)} min read`}</Badge>}
-      </div>
+    <Paper sx={{ p: 3, width: '100%', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <ArticleIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+        <Typography
+          variant="overline"
+          sx={{ textTransform: 'none', lineHeight: 1, color: 'text.secondary' }}
+        >
+          latest post
+        </Typography>
+        {post && (
+          <Chip
+            label={`${readingMinutes(post.content)} min read`}
+            size="small"
+            variant="outlined"
+            sx={{ ml: 'auto', fontSize: '0.7rem' }}
+          />
+        )}
+      </Box>
 
       {post ? (
         <>
-          <h3 className="panel-title">
-            <Link to={`/blog/${post.slug}`}>{post.title}</Link>
-          </h3>
-          {post.date && <p className="muted small">{post.date}</p>}
-          {post.description && <p className="panel-grow">{post.description}</p>}
-          <Link to="/blog">all posts →</Link>
+          <Link
+            component={RouterLink}
+            to={`/blog/${post.slug}`}
+            underline="hover"
+            sx={{ color: 'text.primary' }}
+          >
+            <Typography variant="h6">{post.title}</Typography>
+          </Link>
+          {post.date && (
+            <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+              {post.date}
+            </Typography>
+          )}
+          {post.description && (
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              {post.description}
+            </Typography>
+          )}
+          <Link
+            component={RouterLink}
+            to="/blog"
+            underline="hover"
+            variant="body2"
+            sx={{ mt: 'auto', pt: 1.5 }}
+          >
+            all posts →
+          </Link>
         </>
       ) : (
-        <p className="muted">no posts yet</p>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          no posts yet
+        </Typography>
       )}
-    </Window>
+    </Paper>
   );
 }
 

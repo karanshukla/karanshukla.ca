@@ -1,5 +1,12 @@
-import { Badge, Window } from '@bruceblay/materia-ui';
-import SectionDivider from './SectionDivider';
+import Typography from '@mui/material/Typography';
+import Grid from '@mui/material/Grid';
+import Paper from '@mui/material/Paper';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import Slide from '@mui/material/Slide';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import { usePageTitle } from '../hooks/CommonHooks';
 import asher1 from '../assets/asher1.jpg';
 import asher3 from '../assets/asher3.jpg';
@@ -31,83 +38,160 @@ const recentlyEnjoyed = [
 
 const catPhotos = [asher1, asher3, asher5, asher7];
 
-const interests = [
-  { title: 'sport', items: ['rugby', 'baseball', 'weightlifting', 'running'] },
-  {
-    title: 'environmental activism',
-    items: [
-      'promoting the responsible use of generative ai',
-      'donating to and advocating for organizations fighting climate change',
-      'supporting urbanist development of cities and towns',
-    ],
-  },
-  {
-    title: 'technology',
-    items: [
-      'responsible, open source social media',
-      'linux/android',
-      'web development',
-      'mechanical keyboards',
-    ],
-  },
-  { title: 'music', items: ['guitar', 'drums', 'music production', 'concerts and shows'] },
-];
-
 function HobbyContent() {
   usePageTitle('hobbies');
   return (
-    <div className="page">
-      <div className="grid grid--2">
-        {interests.map((interest) => (
-          <Window key={interest.title} className="panel min-height">
-            <h2 className="panel-title">{interest.title}</h2>
-            <ul className="orb-list">
-              {interest.items.map((item) => (
-                <li key={item}>{item}</li>
+    <Grid container spacing={3}>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              sport
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>rugby</ListItem>
+                <ListItem>baseball</ListItem>
+                <ListItem>weightlifting</ListItem>
+                <ListItem>running</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              environmental activism
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>promoting the responsible use of generative ai</ListItem>
+                <ListItem>
+                  donating to and advocating for organizations fighting climate change
+                </ListItem>
+                <ListItem>supporting urbanist development of cities and towns</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              technology
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>responsible, open source social media</ListItem>
+                <ListItem>linux/android</ListItem>
+                <ListItem>web development</ListItem>
+                <ListItem>mechanical keyboards</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3, display: 'flex', flexDirection: 'column', minHeight: 240 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              music
+            </Typography>
+            <Typography variant="body1" component="div">
+              <List>
+                <ListItem>guitar</ListItem>
+                <ListItem>drums</ListItem>
+                <ListItem>music production</ListItem>
+                <ListItem>concerts and shows</ListItem>
+              </List>
+            </Typography>
+          </Paper>
+        </Slide>
+      </Grid>
+
+      <Grid size={12}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Paper sx={{ p: 3 }}>
+            <Typography component="h2" variant="h5" gutterBottom>
+              currently learning
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+              {currentlyLearning.map((item) => (
+                <Chip key={item.label} label={item.label} color="primary" variant="outlined" />
               ))}
-            </ul>
-          </Window>
-        ))}
-      </div>
+            </Box>
+          </Paper>
+        </Slide>
+      </Grid>
 
-      <Window className="panel">
-        <h2 className="panel-title">currently learning</h2>
-        <div className="badge-row">
-          {currentlyLearning.map((item) => (
-            <Badge key={item.label} variant="cyan">
-              {item.label}
-            </Badge>
-          ))}
-        </div>
-      </Window>
-
-      <SectionDivider>recently enjoyed</SectionDivider>
-
-      <div className="grid grid--2">
-        {recentlyEnjoyed.map((item) => (
-          <Window key={item.title} className="panel">
-            <h3 className="panel-title">{item.title}</h3>
-            <p className="panel-subtitle">{item.subtitle}</p>
-            <p className="panel-grow">{item.description}</p>
-            <div className="badge-row">
-              {item.tags.map((tag) => (
-                <Badge key={tag} variant="cyan">
-                  {tag}
-                </Badge>
+      <Grid size={12}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Box>
+            <Divider sx={{ mb: 3 }}>
+              <Typography variant="overline" sx={{ textTransform: 'none', color: 'text.secondary' }}>
+                recently enjoyed
+              </Typography>
+            </Divider>
+            <Grid container spacing={3}>
+              {recentlyEnjoyed.map((item) => (
+                <Grid key={item.title} size={{ xs: 12, md: 6 }}>
+                  <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <Typography variant="h6">{item.title}</Typography>
+                    <Typography variant="subtitle2" sx={{ color: 'text.secondary' }} gutterBottom>
+                      {item.subtitle}
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 0.5, flexGrow: 1 }}>
+                      {item.description}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2 }}>
+                      {item.tags.map((tag) => (
+                        <Chip key={tag} label={tag} size="small" color="primary" variant="outlined" />
+                      ))}
+                    </Box>
+                  </Paper>
+                </Grid>
               ))}
-            </div>
-          </Window>
-        ))}
-      </div>
+            </Grid>
+          </Box>
+        </Slide>
+      </Grid>
 
-      <SectionDivider>asher</SectionDivider>
-
-      <div className="grid grid--photos">
-        {catPhotos.map((src) => (
-          <img key={src} className="photo" src={src} alt="asher the cat" />
-        ))}
-      </div>
-    </div>
+      <Grid size={12}>
+        <Slide direction="up" in={true} mountOnEnter unmountOnExit>
+          <Box>
+            <Divider sx={{ mb: 3 }}>
+              <Typography variant="overline" sx={{ textTransform: 'none', color: 'text.secondary' }}>
+                asher
+              </Typography>
+            </Divider>
+            <Grid container spacing={2}>
+              {catPhotos.map((src, i) => (
+                <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
+                  <Box
+                    component="img"
+                    src={src}
+                    alt="asher the cat"
+                    sx={{
+                      width: '100%',
+                      aspectRatio: '1 / 1',
+                      objectFit: 'cover',
+                      borderRadius: 2,
+                      display: 'block',
+                    }}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+        </Slide>
+      </Grid>
+    </Grid>
   );
 }
 
