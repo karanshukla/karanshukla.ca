@@ -1,5 +1,5 @@
 {
-  "summary": "karan added optional stem separation and transcription to vinospeak, pinned its music models, and changed the default pitch range to start at e1. karan also changed vinowhisper's transient notices to floating m3 toasts.",
-  "generatedAt": "2026-12-07T05:00:20.000Z",
-  "commitCount": 22
+  "summary": "karan added opened-file ranking to vinosearch so files opened from results surface first among near ties, added inbox spaces to kodamachi to queue questions and drain them at sign-in, and replaced material ui with materia-ui on karanshukla.ca.",
+  "generatedAt": "2026-12-10T11:55:49.000Z",
+  "commitCount": 11
 }
