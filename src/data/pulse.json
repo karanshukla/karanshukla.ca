@@ -1,5 +1,5 @@
 {
-  "summary": "karan added opened-file ranking to vinosearch so files opened from results surface first among near ties, added inbox spaces to kodamachi to queue questions and drain them at sign-in, and replaced material ui with materia-ui on karanshukla.ca.",
-  "generatedAt": "2026-12-10T11:55:49.000Z",
-  "commitCount": 11
+  "summary": "karan fixed an empty npu answer in vinopop so the request reruns on the next device and warns about old npu compilers. karan added a hint in ovfetch that points compiler-only installs at a newer verified release. karan also drained users into their inbox space on first read in kodamachi, whatever page they signed in on.",
+  "generatedAt": "2026-12-13T10:40:13.000Z",
+  "commitCount": 17
 }
