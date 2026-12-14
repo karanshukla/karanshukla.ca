@@ -4,8 +4,6 @@ import Paper from '@mui/material/Paper';
 import Slide from '@mui/material/Slide';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
-import Link from '@mui/material/Link';
-import { Link as RouterLink } from 'react-router';
 import { RepoStats } from './ProjectCard';
 import GitHubPulse from './GitHubPulse';
 import LatestPostWidget from './LatestPostWidget';
@@ -55,12 +53,8 @@ function HomeContent() {
               hello! if you've made it here, you're probably curious about my background. i'm a
               software developer with a mechanical engineering degree, working primarily in web
               development and saas. as this is a public website, i keep things intentionally vague,
-              but feel free to reach out via linkedin or email if you'd like to connect! my main
-              project right now is{' '}
-              <Link component={RouterLink} to="/vinopilot">
-                vinopilot
-              </Link>
-              , and below are a couple of side projects i'm particularly proud of.
+              but feel free to reach out via linkedin or email if you'd like to connect! below are a
+              couple of personal projects i'm particularly proud of.
             </Typography>
           </Paper>
 

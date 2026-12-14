@@ -34,7 +34,7 @@ describe('ExperienceContent', () => {
     render(<ExperienceContent />);
     expect(screen.getByText('kodamachi')).toBeInTheDocument();
     expect(screen.getByText('asher-cli')).toBeInTheDocument();
-    expect(screen.getByText('waydroid-tray')).toBeInTheDocument();
+    expect(screen.getByText('vinosearch')).toBeInTheDocument();
     expect(screen.getByText('vinowhisper')).toBeInTheDocument();
   });
 
@@ -42,7 +42,6 @@ describe('ExperienceContent', () => {
     render(<ExperienceContent />);
     expect(screen.getByText('kodamachi.app')).toBeInTheDocument();
     expect(screen.getByText('pypi.org/project/asher-cli/')).toBeInTheDocument();
-    expect(screen.getByText('crates.io/crates/waydroid-tray')).toBeInTheDocument();
     expect(screen.getByText('pypi.org/project/vinowhisper/')).toBeInTheDocument();
   });
 
