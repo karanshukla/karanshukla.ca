@@ -32,13 +32,12 @@ const projects = [
   },
   {
     owner: 'karanshukla',
-    repo: 'waydroid-tray',
-    title: 'waydroid-tray',
-    subtitle: 'kde plasma tray icon for waydroid',
+    repo: 'vinoSearch',
+    title: 'vinosearch',
+    subtitle: 'npu-accelerated local semantic file search for linux',
     description:
-      "waydroid runs android in the background with no tray icon of its own, so there's no way to see or stop a session without a terminal. this adds one: a monochrome icon that follows the panel's colours and shows whether the session is stopped, frozen, or running, with a menu to start and stop it, freeze it, stop the leftover container service over d-bus, and launch installed android apps straight from the panel.",
-    techStack: ['Rust', 'KDE Plasma', 'D-Bus'],
-    liveUrl: 'https://crates.io/crates/waydroid-tray',
+      "searches local files by what's inside them rather than just filenames, using natural language and keywords. indexes markdown, text, documents, photos, audio/video, and source code locally on an intel npu via openvino with gpu and cpu fallback. integrates with krunner, gnome shell search, wayland launchers, and the cli, watching folders with inotify for live updates.",
+    techStack: ['Rust', 'OpenVINO', 'KRunner', 'GNOME Shell'],
   },
   {
     owner: 'karanshukla',
