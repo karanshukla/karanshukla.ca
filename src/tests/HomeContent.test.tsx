@@ -46,6 +46,13 @@ describe('HomeContent', () => {
     });
   });
 
+  it('links to the vinopilot page instead of showing it inline', () => {
+    render(<HomeContent />);
+    expect(screen.getByText('side projects')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'vinopilot' })).toHaveAttribute('href', '/vinopilot');
+    expect(screen.queryByRole('link', { name: /vinopilot\.ca/ })).not.toBeInTheDocument();
+  });
+
   it('renders the github pulse section', () => {
     render(<HomeContent />);
     expect(screen.getByText('github pulse (llm summarised)')).toBeInTheDocument();

@@ -39,6 +39,7 @@ The repo has two top-level concerns:
 - `/experience` - ExperienceContent
 - `/hobbies` - HobbyContent
 - `/blog` and `/blog/:slug` - BlogContent and BlogPost
+- `/vinopilot` - VinopilotContent (main project, linked from the home intro)
 - `/asher-zone` - AsherZoneContent (Easter egg, floating particle physics)
 
 ### Component model
