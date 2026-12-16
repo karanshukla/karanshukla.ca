@@ -1,5 +1,5 @@
 {
-  "summary": "karan fixed an empty npu answer in vinopop so the request reruns on the next device and warns about old npu compilers. karan added a hint in ovfetch that points compiler-only installs at a newer verified release. karan also drained users into their inbox space on first read in kodamachi, whatever page they signed in on.",
-  "generatedAt": "2026-12-13T10:40:13.000Z",
-  "commitCount": 17
+  "summary": "karan shipped the mobile app upgrade to expo sdk 59 and react native 0.89 in openresto, replacing bluronsubmit with submitbehavior. in kodamachi, karan added anubis bot policy rules denying keenablebot and glm, kimi and qwen agents. karan also contributed a large number of fixes and features to openvino.genai, including whisper and asr updates, gguf tokenizer support, and llmbench improvements.",
+  "generatedAt": "2026-12-16T10:29:54.000Z",
+  "commitCount": 84
 }
