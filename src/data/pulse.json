@@ -1,5 +1,5 @@
 {
-  "summary": "karan shipped the mobile app upgrade to expo sdk 59 and react native 0.89 in openresto, replacing bluronsubmit with submitbehavior. in kodamachi, karan added anubis bot policy rules denying keenablebot and glm, kimi and qwen agents. karan also contributed a large number of fixes and features to openvino.genai, including whisper and asr updates, gguf tokenizer support, and llmbench improvements.",
-  "generatedAt": "2026-12-16T10:29:54.000Z",
-  "commitCount": 84
+  "summary": "karan added outbound webhook to the openresto plugin catalog with cancelledat in payloads, added stripe card holds and deposits with payment policy in confirmation emails, and locked oauth token refreshes across regions with a postgres advisory lock.",
+  "generatedAt": "2026-12-19T02:58:02.000Z",
+  "commitCount": 12
 }
