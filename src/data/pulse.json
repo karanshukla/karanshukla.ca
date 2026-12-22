@@ -1,5 +1,5 @@
 {
-  "summary": "karan added outbound webhook to the openresto plugin catalog with cancelledat in payloads, added stripe card holds and deposits with payment policy in confirmation emails, and locked oauth token refreshes across regions with a postgres advisory lock.",
-  "generatedAt": "2026-12-19T02:58:02.000Z",
-  "commitCount": 12
+  "summary": "karan fixed ssrf checks in openresto so nat64 and 6to4 addresses are judged by their embedded ipv4 address. karan kept vinospeak's translation cache alive while the p-cores are parked. karan fixed popup button sizing in vinopop and wired the icon style setting to switch between color and symbolic tiles.",
+  "generatedAt": "2026-12-22T04:44:15.000Z",
+  "commitCount": 16
 }
