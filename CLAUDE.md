@@ -1,99 +1,69 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Personal site: a React/Vite app in `src/`, plus Python scripts in `scripts/` that GitHub Actions runs to
+regenerate committed data.
 
 ## Commands
 
 ```bash
-yarn dev              # dev server at http://localhost:3000
-yarn build            # tsc + vite build to /build
-yarn lint             # ESLint
-yarn format           # Prettier write
-yarn format:check     # Prettier check (used in CI)
-yarn test             # Vitest watch mode
-yarn test:run         # Vitest single run (used in CI)
-yarn test:coverage    # Vitest with v8 coverage, outputs coverage/coverage-summary.json
-yarn test:e2e         # Playwright smoke tests against `vite preview` of /build (run yarn build first)
-```
-
-**Run a single test file:**
-
-```bash
-yarn test src/tests/CommonHooks.test.tsx
+yarn dev                                       # http://localhost:3000
+yarn build                                     # tsc + vite build, into build/ (not dist/)
+yarn test:run src/tests/CommonHooks.test.tsx   # one file; plain `yarn test` is watch mode
+yarn test:coverage                             # what CI runs
+yarn test:e2e                                  # Playwright against `vite preview` of build/, so run yarn build first
+yarn lint && yarn prettier --check <files>     # not run in CI; format:check fails on older files
 ```
 
 ## Architecture
 
-### Repo layout
+- **Routing** is `createHashRouter` in `src/main.tsx`, because GitHub Pages can't rewrite paths. A
+  hash-free URL such as `/blog/<slug>` is rewritten to `/#/blog/<slug>` on load by
+  `moveUrlPathIntoHashRoute()`.
+- **All hooks live in `src/hooks/CommonHooks.tsx`.** `useAppTheme` builds the whole MUI theme there; there
+  is no separate theme file.
+- **Theme choice**: a saved `theme` in `localStorage` wins, then the device's `prefers-color-scheme`
+  (live), then dark.
+- **Colours are generated, not edited.** `src/constants/materialSchemes.ts` is Material You output for
+  `THEME_SEED` from `@material/material-color-utilities`, a devDependency kept out of the bundle. Change
+  the seed and regenerate the values; `materialSchemes.test.ts` fails until they match.
+- **`src/modules/AsherZone.ts` and `AsherZoneContent.tsx`** (the `/asher-zone` Easter egg) are excluded
+  from coverage on purpose. Keep them out of the include list.
+- `useGitHubRepo` calls the GitHub API from the browser with no token, so it is on the public rate limit.
+- The deploy workflows write `CNAME` into `build/`.
 
-The repo has two top-level concerns:
+## Generated files
 
-- `src/` (plus `package.json`, `vite.config.ts`, etc. at the repo root) - the React/Vite app (all frontend work happens here)
-- `scripts/` - Python scripts called by GitHub Actions to regenerate `src/data/*.json`
+Workflows commit these, and the app imports the JSON at build time with no runtime fetch. Don't hand-edit
+them.
 
-### Routing
+| File                                                                                | Generator                          | Workflow                                               |
+| ----------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------ |
+| `src/data/pulse.json`                                                               | `scripts/summarize.py`             | `pulse.yml`, every 3 days                              |
+| `src/data/stats.json`                                                               | `scripts/generate_stats.py`        | `stats.yml`, Mondays 02:00 UTC                         |
+| `src/data/standardSiteRecords.json`, `public/.well-known/site.standard.publication` | `scripts/publish_standard_site.py` | `standard-site.yml`, when a post or the script changes |
 
-`src/main.tsx` uses `createHashRouter` (required for GitHub Pages). Routes:
+The scripts use only the standard library. `summarize.py` authenticates with Workload Identity Federation
+in Actions (`ANTHROPIC_API_KEY` works locally) and keeps the previous summary when it fails.
+`publish_standard_site.py` is idempotent and logs in with `PDS_APP_PASSWORD` and `PDS_IDENTIFIER`; keep the
+identifier set to the account's DID, so a handle change doesn't break it.
 
-- `/` - HomeContent
-- `/experience` - ExperienceContent
-- `/hobbies` - HobbyContent
-- `/blog` and `/blog/:slug` - BlogContent and BlogPost
-- `/asher-zone` - AsherZoneContent (Easter egg, floating particle physics)
+## Blog
 
-### Component model
+Adding a post under `src/data/posts/` is the whole job: the latest-post card, the prerendered page and the
+Standard.site record all follow from it.
 
-`Home.tsx` is the persistent shell: it owns the MUI drawer (a modal `temporary` drawer below the `sm` breakpoint, a collapsible permanent rail from `sm` up), AppBar, theme provider, and keyboard shortcuts. Page components are rendered inside it as route children. All hooks live in `src/hooks/CommonHooks.tsx` - this is the single file for `useAppTheme`, `useKeyboardShortcuts`, `usePageTitle`, and `useGitHubRepo`.
-
-### Theme
-
-`useAppTheme()` manages light/dark mode. State persists to `localStorage` under the key `theme`. With nothing saved it follows the device's `prefers-color-scheme` (live, including changes while the page is open) and falls back to dark; once the user toggles, the saved choice wins. The full MUI theme object (palette, typography, component overrides) is built inside this hook - there is no separate theme file. Colours follow Material You (M3): the light/dark role palettes in `src/constants/materialSchemes.ts` are generated from `THEME_SEED` with `@material/material-color-utilities` (a devDependency, kept out of the bundle) and mapped onto MUI's palette in the hook. To change the seed, update `THEME_SEED` and regenerate the values; `materialSchemes.test.ts` fails until they match.
-
-### Static data pipeline
-
-Two JSON files in `src/data/` are auto-generated by GitHub Actions and committed to the repo. They are imported directly at build time - there are no runtime fetches for this data.
-
-| File         | Generator                                   | Schedule             | Consumer              |
-| ------------ | ------------------------------------------- | -------------------- | --------------------- |
-| `pulse.json` | `scripts/summarize.py` via `pulse.yml`      | Every 3 days         | `GitHubPulse.tsx`     |
-| `stats.json` | `scripts/generate_stats.py` via `stats.yml` | Weekly Mon 02:00 UTC | `SiteStatsWidget.tsx` |
-
-`pulse.json` contains an AI-generated summary of recent commits (Anthropic API, `claude-haiku-5-5`, authenticated with Workload Identity Federation: the script exchanges the GitHub Actions OIDC token using the `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and optional `ANTHROPIC_WORKSPACE_ID` repo variables or secrets; `ANTHROPIC_API_KEY` works as a local fallback; on failure the previous summary is kept). `stats.json` contains Vitest coverage percentages and Lighthouse scores. If these files need regenerating locally, run the Python scripts directly - they have no dependencies beyond the standard library and `requests`.
-
-### Standard.site publishing
-
-`scripts/publish_standard_site.py`, run by `standard-site.yml` whenever `src/data/posts/**` or the script itself changes, publishes [Standard.site](https://standard.site) lexicon records (`site.standard.publication`, `site.standard.document` per post) to the `pds.karanshukla.ca` PDS so posts surface in Standard.site readers like standard-reader.app. It's idempotent: `src/data/standardSiteRecords.json` maps the publication and each post slug to its record AT-URI/CID/content-hash, so the publication record is only re-pushed (via `putRecord`) when `PUBLICATION_NAME`/`PUBLICATION_DESCRIPTION` actually change, unchanged posts are skipped, and removed posts have their records deleted. The first successful run also writes `public/.well-known/site.standard.publication` (the domain verification file, containing the publication record's AT-URI) - that file must be committed once created and never hand-edited. Requires the `PDS_APP_PASSWORD` repo secret, and reads the login identifier from the `PDS_IDENTIFIER` secret (falls back to the `karanshukla.ca` handle if unset) - prefer setting `PDS_IDENTIFIER` to the account's DID so the workflow survives a future handle change. The script does not touch the app's UI or routing.
-
-### Prerendered blog pages
-
-`prerenderBlogPages.ts` is a Vite build plugin that writes `build/blog/<slug>.html` for every post (GitHub Pages serves it at `/blog/<slug>`), plus a `404.html` copy of `index.html`. Each page is the normal SPA shell with a per-post `<title>`, description, canonical, Open Graph/Twitter tags (image: `public/og-image.jpg`) and the `<link rel="site.standard.document">` verification tag from `standardSiteRecords.json`, so crawlers and standard.site can read them without JS. On load, `moveUrlPathIntoHashRoute()` in `main.tsx` rewrites `/blog/<slug>` (or any other hash-free path) to `/#/blog/<slug>` so the hash router renders it. Document records point at `/blog/<slug>` for the same reason.
-
-### Latest post card
-
-`LatestPostWidget` sits next to GitHub Pulse in the home page's "currently" row and shows the newest entry in `blogPosts` (title, date, description and a reading-time chip from `readingMinutes()` in `blogHelpers.ts`). It's built from `src/data/posts` at build time, so publishing a post updates it with no extra wiring.
-
-### GitHub repo cards
-
-`useGitHubRepo(owner, repo)` fetches live star/fork counts and language from the GitHub API at runtime in the browser. No auth token - uses the public rate limit.
-
-### AsherZone
-
-`src/modules/AsherZone.ts` is a self-contained canvas/physics module (~370 lines). It is intentionally excluded from test coverage. Do not add it to the coverage include list.
-
-### Build output
-
-Vite outputs to `/build` (not `/dist`). The `CNAME` file is written by the deploy workflow, not committed to the repo.
+`prerenderBlogPages.ts` writes `build/blog/<slug>.html` for each post, with its own title, Open Graph tags
+and `site.standard.document` link, so crawlers and Standard.site can read it without JS. That is why the
+Standard.site records point at `/blog/<slug>` and not the hash route.
 
 ## Code style
 
-Prettier config: single quotes, semi, 2-space indent, 100-char print width, trailing commas. ESLint uses the modern flat config format (`eslint.config.js`). TypeScript strict mode is on with `noUnusedLocals` and `noUnusedParameters`.
-
-### Comments
-
-Don't add comments above functions or inline unless the WHY is genuinely non-obvious (a hidden constraint, a subtle invariant, a workaround for a specific bug). Well-named identifiers should make the WHAT self-evident. Before reaching for a comment, check whether the explanation can instead be expressed through abstraction or encapsulation — e.g. logic embedded in a component should move to a self-commenting, domain-named hook or helper rather than being explained in a comment. Favor human-readable, domain-driven names and logical flow over prose explanations, while keeping code legible to agents working in this repo.
+Comments are only for a WHY that isn't obvious: a hidden constraint, a subtle invariant, a workaround for a
+specific bug. Before writing one, check whether a domain-named hook or helper would say it instead; logic
+that needs explaining inside a component usually wants to move out of it.
 
 ## Tests
 
-Test files live in `src/tests/` and mirror component names. `AsherZone.ts` and `AsherZoneContent.tsx` are excluded from coverage. The setup file (`src/tests/setupTests.ts`) only polyfills `scrollIntoView` - keep it minimal.
-
-Playwright smoke tests live in `e2e/` and run against the built site, so the CSP meta tag in `index.html` is enforced. Third-party APIs (GitHub) are mocked with `page.route`; any console error, including a CSP violation, fails the test.
+- Unit tests live in `src/tests/`, named after the component. Keep `setupTests.ts` minimal.
+- The Playwright tests run against the built site, so the CSP meta tag in `index.html` is enforced. Any
+  console error fails them, a CSP violation included. Mock third-party APIs with `page.route`.
