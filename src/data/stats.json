@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:23:49.000Z",
+  "generatedAt": "2026-12-28T09:20:38.000Z",
   "coverage": {
     "lines": 97.9,
     "statements": 95.4,
@@ -9,7 +9,7 @@
   "lighthouse": {
     "accessibility": 100,
     "performance": 90,
-    "lcp": 2858,
+    "lcp": 2855,
     "cls": 0
   }
 }
