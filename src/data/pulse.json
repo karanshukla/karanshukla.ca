@@ -1,5 +1,5 @@
 {
-  "summary": "karan made vinosearch embed only the chunks an edit changed, cutting redundant work on index updates, and reduced idle wakeups by updating the tray icon only when its state changed. karan also made vinopop's popup buttons and overflow accessible, fixed the ask placeholders and onboarding esc handling, and prevented the space key from hijacking focused controls in vinospeak.",
-  "generatedAt": "2026-12-25T03:45:07.000Z",
-  "commitCount": 10
+  "summary": "karan added recent and saved searches to the vinosearch settings window and fixed vinopilot to count commits behind from the default branch.",
+  "generatedAt": "2026-12-31T04:11:11.000Z",
+  "commitCount": 30
 }
