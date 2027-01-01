@@ -1,5 +1,5 @@
 {
-  "summary": "karan added recent and saved searches to the vinosearch settings window and fixed vinopilot to count commits behind from the default branch.",
-  "generatedAt": "2026-12-31T04:11:11.000Z",
-  "commitCount": 30
+  "summary": "karan added an optional cap proof-of-work captcha for public bookings in openresto, made cohere transcribe the default model for new vinowhisper installs, and taught vinosearch to index jupyter notebooks.",
+  "generatedAt": "2027-01-01T04:29:39.000Z",
+  "commitCount": 22
 }
